@@ -6,10 +6,32 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+import HTTPTypes
 import HummingbirdCore
 import Testing
 
 struct UtilsTests {
+    struct ConnectionClose {
+        @Test(arguments: ["close", "Close", "CLOSE", "keep-alive, close", "close, keep-alive", " close ", "keep-alive,close", "\tclose"])
+        func testCloseOption(value: String) {
+            #expect(HTTPFields([HTTPField(name: .connection, value: value)]).hasConnectionClose)
+        }
+
+        @Test(arguments: ["keep-alive", "closed", "x-close", "close-connection", "", ","])
+        func testNoCloseOption(value: String) {
+            #expect(!HTTPFields([HTTPField(name: .connection, value: value)]).hasConnectionClose)
+        }
+
+        @Test func testCloseInSecondField() {
+            let fields = HTTPFields([HTTPField(name: .connection, value: "keep-alive"), HTTPField(name: .connection, value: "Close")])
+            #expect(fields.hasConnectionClose)
+        }
+
+        @Test func testNoConnectionField() {
+            #expect(!HTTPFields().hasConnectionClose)
+        }
+    }
+
     struct PercentEncoding {
         @available(hummingbird 2.0, *)
         @Test(arguments: [

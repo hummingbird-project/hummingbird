@@ -50,7 +50,7 @@ extension HTTPChannelHandler {
                             )
                             let responseWriter = ResponseWriter(outbound: outbound)
                             try await self.responder(request, responseWriter, asyncChannel.channel)
-                            if request.headers[.connection] == "close" {
+                            if request.headers.hasConnectionClose {
                                 break
                             }
 
