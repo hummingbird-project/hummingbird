@@ -48,6 +48,8 @@ public struct HTTP1Channel: ServerChildChannel, HTTPChannelHandler {
         package var pipliningAssistance: Bool = false
         /// HTTP Decoder configuration
         public var httpDecoder: DecoderConfiguration
+        /// Support HTTP 1.0
+        public var supportHTTP1_0: Bool
 
         ///  Initialize HTTP1Channel.Configuration
         /// - Parameters:
@@ -61,6 +63,7 @@ public struct HTTP1Channel: ServerChildChannel, HTTPChannelHandler {
             self.additionalChannelHandlers = additionalChannelHandlers
             self.idleTimeout = idleTimeout
             self.httpDecoder = .init()
+            self.supportHTTP1_0 = false
         }
 
         ///  Initialize HTTP1Channel.Configuration
@@ -77,6 +80,7 @@ public struct HTTP1Channel: ServerChildChannel, HTTPChannelHandler {
             self.additionalChannelHandlers = additionalChannelHandlers
             self.idleTimeout = idleTimeout
             self.httpDecoder = httpDecoderConfiguration
+            self.supportHTTP1_0 = false
         }
     }
 
@@ -124,6 +128,9 @@ public struct HTTP1Channel: ServerChildChannel, HTTPChannelHandler {
                 withEncoderConfiguration: .init(),
                 withDecoderLimitConfiguration: decoderLimitsConfiguration
             )
+            if self.configuration.supportHTTP1_0 {
+                try channel.pipeline.syncOperations.addHandler(HTTPConversionHandler())
+            }
             try channel.pipeline.syncOperations.addHandler(HTTP1ToHTTPServerCodec(secure: false))
             try channel.pipeline.syncOperations.addHandlers(self.configuration.additionalChannelHandlers())
             try channel.pipeline.syncOperations.addHandler(
