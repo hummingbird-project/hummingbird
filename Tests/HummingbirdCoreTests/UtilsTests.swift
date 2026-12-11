@@ -12,12 +12,15 @@ import Testing
 
 struct UtilsTests {
     struct ConnectionClose {
-        @Test(arguments: ["close", "Close", "CLOSE", "keep-alive, close", "close, keep-alive", " close ", "keep-alive,close", "\tclose"])
+        @Test(arguments: [
+            "close", "Close", "CLOSE", "keep-alive, close", "close, keep-alive", " close ", "keep-alive,close", "\tclose",
+            "upgrade, keep-alive , CLOSE",
+        ])
         func testCloseOption(value: String) {
             #expect(HTTPFields([HTTPField(name: .connection, value: value)]).hasConnectionClose)
         }
 
-        @Test(arguments: ["keep-alive", "closed", "x-close", "close-connection", "", ","])
+        @Test(arguments: ["keep-alive", "closed", "x-close", "close-connection", "", ",", "clos", "c lose", "clos\u{E9}"])
         func testNoCloseOption(value: String) {
             #expect(!HTTPFields([HTTPField(name: .connection, value: value)]).hasConnectionClose)
         }

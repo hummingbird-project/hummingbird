@@ -17,8 +17,8 @@ extension HTTPFields {
     /// the connection to be closed.
     package var hasConnectionClose: Bool {
         self[values: .connection].contains { value in
-            value.split(separator: ",").contains { option in
-                option.trimmingWhitespace().lowercased() == "close"
+            value.splitSequence(separator: ",").contains { option in
+                option.trimmingWhitespace().utf8.compareCaseInsensitiveASCIIBytes(to: "close".utf8)
             }
         }
     }
