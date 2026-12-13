@@ -32,6 +32,23 @@ public protocol ServerChildChannel: Sendable {
     ///   - value: Object to process input/output on child channel
     ///   - logger: Logger to use while processing messages
     func handle(value: Value, logger: Logger) async
+
+    /// Build server from `ServerChildChannel`
+    ///
+    /// By default this creates a `Server` type which is a standard TCP/IP server
+    ///
+    /// - Parameters:
+    ///   - configuration: Configuration for server
+    ///   - onServerRunning: Closure to run once server is up and running
+    ///   - eventLoopGroup: EventLoopGroup the server uses
+    ///   - logger: Logger used by server
+    /// - Returns: Server Service
+    func server(
+        configuration: ServerConfiguration,
+        onServerRunning: (@Sendable (any Channel) async -> Void)?,
+        eventLoopGroup: any EventLoopGroup,
+        logger: Logger
+    ) -> any Service
 }
 
 @available(hummingbird 2.0, *)
