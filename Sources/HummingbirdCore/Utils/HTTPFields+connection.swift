@@ -16,11 +16,16 @@ extension HTTPFields {
     /// (RFC 9110 §7.6.1), so `Close` and `keep-alive, close` both ask for
     /// the connection to be closed.
     package var hasConnectionClose: Bool {
-        self[values: .connection].contains { value in
-            value.splitSequence(separator: ",").contains { option in
-                option.trimmingWhitespace().utf8.compareCaseInsensitiveASCIIBytes(to: "close".utf8)
+        for field in self {
+            if field.name == .connection,
+                field.value.splitSequence(separator: ",").contains(where: { option in
+                    option.trimmingWhitespace().utf8.compareCaseInsensitiveASCIIBytes(to: "close".utf8)
+                })
+            {
+                return true
             }
         }
+        return false
     }
 }
 

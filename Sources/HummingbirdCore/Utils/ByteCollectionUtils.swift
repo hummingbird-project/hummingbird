@@ -46,7 +46,7 @@ extension Sequence where Self.Element == UInt8 {
 
                 for idx in 0..<lhsBuffer.count {
                     // let's hope this gets vectorised ;)
-                    if lhsBuffer[idx] & 0xdf != rhsBuffer[idx] & 0xdf {
+                    if unsafe lhsBuffer[idx] & 0xdf != rhsBuffer[idx] & 0xdf {
                         return false
                     }
                 }
