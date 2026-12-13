@@ -11,7 +11,15 @@ public import Logging
 public import NIOCore
 public import NIOHTTPTypes
 
-/// Triggers an IdleStateEvent when a Channel has not performed read, write, or both operation for a while.
+/// Manage HTTP connection
+///
+/// Checks for idle HTTP connections and quiesce events from the server.
+///
+/// - A connection is considered idle if we receive no incoming HTTP parts for a defined
+/// time out period when the connection is either in the middle of reading a request or not
+/// writing a response.
+///
+/// Idle connections are closed
 @available(hummingbird 2.0, *)
 public final class HTTPConnectionStateHandler: ChannelDuplexHandler, RemovableChannelHandler {
     public typealias InboundIn = HTTPRequestPart
