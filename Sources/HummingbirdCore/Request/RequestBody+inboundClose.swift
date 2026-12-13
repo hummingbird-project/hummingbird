@@ -305,7 +305,7 @@ extension RequestBody {
                 case .head:
                     return .nextRequestReady
                 case .body(let buffer):
-                    try await source.yield(buffer)
+                    await source.yield(buffer)
                 case .end:
                     finished = true
                     source.finish()
