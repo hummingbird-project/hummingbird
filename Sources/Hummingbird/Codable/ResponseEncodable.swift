@@ -9,7 +9,7 @@
 public import HummingbirdCore
 
 /// Protocol for encodable object that can generate a response. The router will encode
-/// the response using the encoder stored in `Application.encoder`.
+/// the response using the encoder stored in ``RequestContext/responseEncoder``.
 public protocol ResponseEncodable: Encodable, ResponseGenerator {}
 
 /// Protocol for codable object that can generate a response
