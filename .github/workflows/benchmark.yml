@@ -41,11 +41,6 @@ jobs:
           client-id: ${{ secrets.HB_APP_ID }}
           private-key: ${{ secrets.HB_APP_PRIVATE_KEY }}
 
-      - name: Install libjemalloc-dev
-        run: |
-          apt-get -q update
-          apt-get install -y libjemalloc-dev
-
         # https://github.com/actions/checkout/issues/766
       - name: Mark the workspace as safe
         run: git config --global --add safe.directory ${GITHUB_WORKSPACE}
