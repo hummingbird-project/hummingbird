@@ -117,7 +117,7 @@ jobs:
       - name: Comment job summary
         if: ${{ env.hasBenchmark == '1' }}
         run:
-          cat ${{ env.PRTEST }} >> "${GITHUB_STEP_SUMMARY}"
+          echo "${{ env.PRTEST }}" >> "${GITHUB_STEP_SUMMARY}"
       - name: Exit with correct status
         run: |
           exit ${{env.exitStatus}}
