@@ -6,6 +6,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+import HummingbirdCore
+
 /// Structure holding an array of cookies
 ///
 /// Cookies can be accessed from request via `Request.cookies`.

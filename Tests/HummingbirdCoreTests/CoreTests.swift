@@ -384,6 +384,29 @@ struct HummingbirdCoreTests {
         )
     }
 
+    /// test server closes connection whatever the case of "close", and when it is one of several options
+    @Test(arguments: [
+        HTTPFields([HTTPField(name: .connection, value: "Close")]),
+        HTTPFields([HTTPField(name: .connection, value: "CLOSE")]),
+        HTTPFields([HTTPField(name: .connection, value: "keep-alive, close")]),
+        HTTPFields([HTTPField(name: .connection, value: "keep-alive"), HTTPField(name: .connection, value: "close")]),
+    ])
+    func testConnectionCloseOption(headers: HTTPFields) async throws {
+        try await testServer(
+            responder: helloResponder,
+            configuration: .init(address: .hostname(port: 0)),
+            eventLoopGroup: Self.eventLoopGroup,
+            logger: Logger(label: #function),
+            test: { client in
+                try await withTimeout(.seconds(5)) {
+                    _ = try await client.get("/", headers: headers)
+                    let channel = try await client.channelPromise.futureResult.get()
+                    try await channel.closeFuture.get()
+                }
+            }
+        )
+    }
+
     /// Test idle handler kicks in if request is never finished
     @Test func testUnfinishedReadIdleHandler() async throws {
         /// Channel Handler for serializing request header and data
