@@ -7,6 +7,7 @@
 //
 
 #if canImport(FoundationEssentials)
+import HummingbirdCore
 public import FoundationEssentials
 #else
 public import Foundation
