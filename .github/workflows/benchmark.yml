@@ -119,6 +119,10 @@ jobs:
           github-token: ${{ steps.create-token.outputs.token }}
           message: ${{ env.PRTEST }}
           comment-tag: benchmark
+      - name: Comment job summary
+        if: ${{ env.hasBenchmark == '1' }}
+        run:
+          cat ${{ env.PRTEST }} >> "${GITHUB_STEP_SUMMARY}"
       - name: Exit with correct status
         run: |
           exit ${{env.exitStatus}}
