@@ -50,6 +50,9 @@ jobs:
       - name: Mark the workspace as safe
         run: git config --global --add safe.directory ${GITHUB_WORKSPACE}
 
+      - name: Enable instruction counters
+        run: sudo sysctl -w kernel.perf_event_paranoid=2
+        
       - name: Miscellaneous
         run: |
           [ -d Benchmarks ] && echo "hasBenchmark=1" >> $GITHUB_ENV
