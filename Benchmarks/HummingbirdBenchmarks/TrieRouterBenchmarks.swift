@@ -8,11 +8,11 @@
 
 import Benchmark
 @_spi(Internal) import Hummingbird
+import NIOConcurrencyHelpers
 
 @available(macOS 14, *)
 func trieRouterBenchmarks() {
-    var trie: RouterTrie<String>!
-    Benchmark("TrieRouter:Routing", configuration: .init(scalingFactor: .kilo)) { benchmark in
+    Benchmark("TrieRouter:Routing", configuration: .init(scalingFactor: .kilo)) { (benchmark, trie: RouterTrie<String>) in
         let testValues = [
             "/test/",
             "/test/one",
@@ -36,11 +36,10 @@ func trieRouterBenchmarks() {
         trieBuilder.addEntry("/test/:value/:value2", value: "/test/:value:/:value2")
         trieBuilder.addEntry("/api/v1/users/:id/profile", value: "/api/v1/users/:id/profile")
         trieBuilder.addEntry("/test2/*/*", value: "/test2/*/*")
-        trie = RouterTrie(base: trieBuilder)
+        return RouterTrie(base: trieBuilder)
     }
 
-    var trie2: RouterTrie<String>!
-    Benchmark("TrieRouter:Parameters", configuration: .init(scalingFactor: .kilo)) { benchmark in
+    Benchmark("TrieRouter:Parameters", configuration: .init(scalingFactor: .kilo)) { (benchmark, trie: RouterTrie<String>) in
         let testValues = [
             "/test/value",
             "/test/value1/value2",
@@ -51,7 +50,7 @@ func trieRouterBenchmarks() {
 
         for _ in benchmark.scaledIterations {
             for testValue in testValues {
-                blackHole(trie2.resolve(testValue))
+                blackHole(trie.resolve(testValue))
             }
         }
     } setup: {
@@ -60,11 +59,10 @@ func trieRouterBenchmarks() {
         trieBuilder.addEntry("/test/:value/:value2", value: "/test/:value:/:value2")
         trieBuilder.addEntry("/test2/*/*", value: "/test2/*/*")
         trieBuilder.addEntry("/api/v1/users/:id/profile", value: "/api/v1/users/:id/profile")
-        trie2 = RouterTrie(base: trieBuilder)
+        return RouterTrie(base: trieBuilder)
     }
 
-    var trie3: RouterTrie<String>!
-    Benchmark("TrieRouter:LongPaths", configuration: .init(scalingFactor: .kilo)) { benchmark in
+    Benchmark("TrieRouter:LongPaths", configuration: .init(scalingFactor: .kilo)) { (benchmark, trie: RouterTrie<String>) in
         let testValues = [
             "/api/v1/users/1/profile",
             "/api/v1/a/very/long/path/with/lots/of/segments",
@@ -73,13 +71,13 @@ func trieRouterBenchmarks() {
 
         for _ in benchmark.scaledIterations {
             for testValue in testValues {
-                blackHole(trie3.resolve(testValue))
+                blackHole(trie.resolve(testValue))
             }
         }
     } setup: {
         let trieBuilder = RouterPathTrieBuilder<String>()
         trieBuilder.addEntry("/api/v1/a/very/long/path/with/lots/of/segments", value: "/api/v1/a/very/long/path/with/lots/of/segments")
         trieBuilder.addEntry("/api/v1/users/:id/profile", value: "/api/v1/users/:id/profile")
-        trie3 = RouterTrie(base: trieBuilder)
+        return RouterTrie(base: trieBuilder)
     }
 }
