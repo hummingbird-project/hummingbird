@@ -41,6 +41,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Create token
+        id: create-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ secrets.HB_APP_ID }}
+          private-key: ${{ secrets.HB_APP_PRIVATE_KEY }}
+
       - name: Install libjemalloc-dev
         run: |
           apt-get -q update
@@ -121,7 +128,7 @@ jobs:
         if: ${{ env.hasBenchmark == '1' }}
         uses: thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b #v3.0.1
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ steps.create-token.outputs.token }}
           message: ${{ env.PRTEST }}
           comment-tag: benchmark
       - name: Exit with correct status
