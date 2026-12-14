@@ -20,23 +20,16 @@ env:
   ENABLE_HB_BENCHMARKS: true
 jobs:
   benchmark-delta:
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     timeout-minutes: 15
     continue-on-error: true
-    permissions:
-      issues: write
-      pull-requests: write
-      contents: read
-
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        image: ["swift:latest"]
-
-    container:
-      image: ${{ matrix.image }}
 
     steps:
+      - name: Select appropriate Xcode version
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
         with:
           fetch-depth: 0
