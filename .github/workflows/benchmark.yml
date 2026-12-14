@@ -50,10 +50,6 @@ jobs:
         if: ${{ env.hasBenchmark == '1' }}
         run: |
           swift package --allow-writing-to-directory .benchmarkBaselines/ benchmark baseline update pull_request
-      - name: Run benchmarks for PR branch and output
-        if: ${{ env.hasBenchmark == '1' }}
-        run: |
-          swift package benchmark
       - name: Checkout main
         run: |
           git checkout main
