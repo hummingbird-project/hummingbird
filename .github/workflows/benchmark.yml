@@ -20,9 +20,11 @@ env:
   ENABLE_HB_BENCHMARKS: true
 jobs:
   benchmark-delta:
-    runs-on: xcode-27
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
+    container:
+      image: swift:latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
