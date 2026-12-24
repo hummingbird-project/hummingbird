@@ -20,31 +20,23 @@ env:
   ENABLE_HB_BENCHMARKS: true
 jobs:
   benchmark-delta:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
-    permissions:
-      issues: write
-      pull-requests: write
-      contents: read
-
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        image: ["swift:latest"]
-
     container:
-      image: ${{ matrix.image }}
+      image: swift:latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
         with:
           fetch-depth: 0
 
-      - name: Install libjemalloc-dev
-        run: |
-          apt-get -q update
-          apt-get install -y libjemalloc-dev
+      - name: Create token
+        id: create-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ secrets.HB_APP_ID }}
+          private-key: ${{ secrets.HB_APP_PRIVATE_KEY }}
 
         # https://github.com/actions/checkout/issues/766
       - name: Mark the workspace as safe
@@ -121,9 +113,13 @@ jobs:
         if: ${{ env.hasBenchmark == '1' }}
         uses: thollander/actions-comment-pull-request@24bffb9b452ba05a4f3f77933840a6a841d1b32b #v3.0.1
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ steps.create-token.outputs.token }}
           message: ${{ env.PRTEST }}
           comment-tag: benchmark
+      - name: Comment job summary
+        if: ${{ env.hasBenchmark == '1' }}
+        run:
+          echo "${{ env.PRTEST }}" >> "${GITHUB_STEP_SUMMARY}"
       - name: Exit with correct status
         run: |
           exit ${{env.exitStatus}}
