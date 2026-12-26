@@ -154,6 +154,14 @@ extension URLEncodedFormTests {
             self.testForm(test, query: "a[]=9&a[]=8&a[]=7&a[]=6")
         }
 
+        @Test func testArrayOfArraysEncode() {
+            struct Test: Codable {
+                let a: [[String]]
+            }
+            let test = Test(a: [["test11", "test12"], ["test21", "test22", "test32"]])
+            self.testForm(test, query: "a[0][0]=test11&a[0][1]=test12&a[1][0]=test21&a[1][1]=test22&a[1][2]=test32")
+        }
+
         @Test func testDictionaryEncode() {
             struct Test: Codable {
                 let a: [String: Int]

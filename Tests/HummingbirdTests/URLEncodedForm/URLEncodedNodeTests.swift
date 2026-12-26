@@ -105,6 +105,32 @@ extension URLEncodedFormTests {
             self.testDecodeEncode(values, encoded: encoded)
         }
 
+        @Test func testArrayOfArraysWithIndices() {
+            let values = "a[0][0]=test11&a[0][1]=test12&a[1][0]=test21&a[1][1]=test22&a[1][2]=test32"
+            let encoded: URLEncodedFormNode = ["a": [["test11", "test12"], ["test21", "test22", "test32"]]]
+            self.testDecodeEncode(values, encoded: encoded)
+        }
+
+        @Test func testArrayOfArraysWithEmptyInnerBrackets() {
+            let values = "a[0][]=test11&a[0][]=test12&a[1][]=test21&a[1][]=test22"
+            let formData = try? URLEncodedFormNode(from: values)
+            let encoded: URLEncodedFormNode = ["a": [["test11", "test12"], ["test21", "test22"]]]
+            #expect(formData == encoded)
+        }
+
+        @Test func testArrayOfArraysWithEmptyBrackets() {
+            // Each `a[][]` appends a new inner array
+            let formData = try? URLEncodedFormNode(from: "a[][]=test11&a[][]=test21")
+            let encoded: URLEncodedFormNode = ["a": [["test11"], ["test21"]]]
+            #expect(formData == encoded)
+        }
+
+        @Test func testArrayOfArraysInvalidIndex() {
+            #expect(throws: URLEncodedFormError.self) { try URLEncodedFormNode(from: "a[1][0]=test") }
+            #expect(throws: URLEncodedFormError.self) { try URLEncodedFormNode(from: "a[0][1]=test") }
+            #expect(throws: URLEncodedFormError.self) { try URLEncodedFormNode(from: "a[0][key]=test") }
+        }
+
         @Test func testPlusSign() {
             let values = "name=John+Smith"
             let encoded: URLEncodedFormNode = ["name": "John Smith"]
