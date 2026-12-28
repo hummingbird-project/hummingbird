@@ -202,7 +202,7 @@ public struct MediaType: Sendable, CustomStringConvertible {
         public static var any: Self { .init(value: .any) }
     }
 
-    static let tSpecial = Set<Unicode.Scalar>(["(", ")", "<", ">", "@", ",", ";", ":", "\\", "\"", "/", "[", "]", "?", ".", "="])
+    static let tSpecial = Set<Unicode.Scalar>(["(", ")", "<", ">", "@", ",", ";", ":", "\\", "\"", "/", "[", "]", "?", "="])
 }
 
 extension MediaType: Codable {
