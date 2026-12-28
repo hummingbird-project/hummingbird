@@ -42,16 +42,16 @@ public struct URI: Sendable, CustomStringConvertible, ExpressibleByStringLiteral
             return .init()
         }
         let queries: [Parser] = query.split(separator: "&")
-        let queryKeyValues = queries.map { query -> (key: Substring, value: Substring) in
+        let queryKeyValues = queries.compactMap { query -> (key: Substring, value: Substring)? in
             do {
                 var query = query
-                let key = try query.read(until: "=")
+                guard let key = try query.read(until: "=").percentDecode() else { return nil }
                 query.unsafeAdvance()
                 if query.reachedEnd() {
-                    return (key: key.string[...], value: "")
+                    return (key: key[...], value: "")
                 } else {
                     let value = query.readUntilTheEnd()
-                    return (key: key.string[...], value: value.percentDecode().map { $0[...] } ?? value.string[...])
+                    return (key: key[...], value: value.percentDecode().map { $0[...] } ?? value.string[...])
                 }
             } catch {
                 return (key: query.string[...], value: "")

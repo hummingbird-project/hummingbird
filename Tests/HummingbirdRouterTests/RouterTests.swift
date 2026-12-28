@@ -410,7 +410,9 @@ struct RouterTests {
         }
     }
 
-    /// Test the hummingbird core parser against possible overflows of the percent encoder. this issue was introduced in pr #404 in the context of query parameters but I've thrown in some other random overflow scenarios in here too for good measure. if it doesn't crash, its a win.
+    /// Test the hummingbird core parser against possible overflows of the percent encoder. this issue was
+    /// introduced in pr #404 in the context of query parameters but I've thrown in some other random overflow
+    /// scenarios in here too for good measure. if it doesn't crash, its a win.
     @Test func testQueryParameterOverflow() async throws {
         let router = RouterBuilder(context: BasicRouterRequestContext.self) {
             Get("overflow") { req, _ in
