@@ -135,6 +135,14 @@ extension URLEncodedFormTests {
             self.testForm(test, query: "a[0][]=test11&a[0][]=test12&a[1][]=test21&a[1][]=test22&a[1][]=test32")
         }
 
+        @Test func testArrayOfMaps() {
+            struct Test: Codable, Equatable {
+                let a: [[String: Int]]
+            }
+            let test = Test(a: [["one": 1, "two": 2], ["three": 3]])
+            self.testForm(test, query: "a[0][one]=1&a[0][two]=2&a[1][three]=3")
+        }
+
         @Test func testArrayWithIndicesThrows() {
             struct Test: Codable, Equatable {
                 let arr: [Int]

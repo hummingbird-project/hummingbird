@@ -152,17 +152,11 @@ enum URLEncodedFormNode: CustomStringConvertible, Equatable {
             case (.array(let array), .array):
                 if keyIndex == keys.count - 1 {
                     array.values.append(.leaf(value))
-                } else if case .map = keys[keyIndex + 1] {
-                    // currently don't support maps inside arrays
-                    throw URLEncodedFormError(code: .notSupported, value: currentKey)
                 } else {
-                    // Nested array with empty brackets, eg `a[][]=1`. Empty brackets
-                    // append a new element at every level, so each `a[][]` starts a
-                    // new inner array. Use indices, eg `a[0][]`, to append to an
-                    // existing inner array.
-                    let node = createNode(from: keys[keyIndex + 1])
-                    array.values.append(node)
-                    currentNode = node
+                    // Empty brackets cannot show where one inner container ends
+                    // and the next begins, eg `a[][]=1&a[][]=2` or `a[][key]=1`.
+                    // Use indices, eg `a[0][]=1` or `a[0][key]=1`.
+                    throw URLEncodedFormError(code: .notSupported, value: currentKey)
                 }
             case (.array(let array), .arrayWithIndices(let index)):
                 if keyIndex == keys.count - 1 {
@@ -170,9 +164,6 @@ enum URLEncodedFormNode: CustomStringConvertible, Equatable {
                         throw URLEncodedFormError(code: .invalidArrayIndex, value: "\(currentKey)[\(index)]")
                     }
                     array.values.append(.leaf(value))
-                } else if case .map = keys[keyIndex + 1] {
-                    // currently don't support maps inside arrays
-                    throw URLEncodedFormError(code: .notSupported, value: currentKey)
                 } else if index >= 0, index < array.values.count {
                     currentNode = array.values[index]
                 } else if index == array.values.count {
