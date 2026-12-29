@@ -129,6 +129,7 @@ extension URLEncodedFormTests {
             #expect(throws: URLEncodedFormError.self) { try URLEncodedFormNode(from: "a[1][0]=test") }
             #expect(throws: URLEncodedFormError.self) { try URLEncodedFormNode(from: "a[0][1]=test") }
             #expect(throws: URLEncodedFormError.self) { try URLEncodedFormNode(from: "a[0][key]=test") }
+            #expect(throws: URLEncodedFormError.self) { try URLEncodedFormNode(from: "a[][key]=test") }
         }
 
         @Test func testPlusSign() {
