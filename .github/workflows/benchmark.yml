@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  benchmark-delta:
-    uses: hummingbird-project/hummingbird-project-template/.github/workflows/benchmark.yml@benchmark-workflow
+  benchmark:
+    uses: hummingbird-project/hummingbird-project-template/.github/workflows/benchmark.yml@8363e7298f57b5b92a8bba196b99d4faa7e2c598 # v0.0.2
     secrets:
       app-client-id: ${{ secrets.HB_APP_ID }}
       app-private-key: ${{ secrets.HB_APP_PRIVATE_KEY }}
