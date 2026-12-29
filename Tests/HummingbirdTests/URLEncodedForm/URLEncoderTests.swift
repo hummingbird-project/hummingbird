@@ -162,6 +162,34 @@ extension URLEncodedFormTests {
             self.testForm(test, query: "a[0][0]=test11&a[0][1]=test12&a[1][0]=test21&a[1][1]=test22&a[1][2]=test32")
         }
 
+        @Test func testArrayOfMapsEncode() {
+            struct Test: Codable {
+                let a: [[String: Int]]
+            }
+            let test = Test(a: [["one": 1], ["two": 2]])
+            self.testForm(test, query: "a[0][one]=1&a[1][two]=2")
+        }
+
+        @Test func testEmptyInnerArrayEncode() throws {
+            struct Test: Codable {
+                let a: [[String]]
+            }
+            // An empty inner array has no representation, but it must not
+            // leave a stray separator or shift the indices of later entries.
+            let encoded = try URLEncodedFormEncoder().encode(Test(a: [[], ["test"]]))
+            #expect(encoded == "a[1][0]=test")
+        }
+
+        @Test func testEmptyArrayEncode() throws {
+            struct Test: Codable {
+                let a: [Int]
+                let b: Int
+            }
+            // An empty array field must not leave a stray separator.
+            let encoded = try URLEncodedFormEncoder().encode(Test(a: [], b: 1))
+            #expect(encoded == "b=1")
+        }
+
         @Test func testDictionaryEncode() {
             struct Test: Codable {
                 let a: [String: Int]

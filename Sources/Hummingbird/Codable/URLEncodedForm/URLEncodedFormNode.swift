@@ -198,21 +198,38 @@ enum URLEncodedFormNode: CustomStringConvertible, Equatable {
         case .leaf(let string):
             return string.map { "\(prefix)=\($0.percentEncoded)" } ?? ""
         case .array(let array):
-            // Arrays of arrays are encoded with indices, eg `a[0][0]=1&a[0][1]=2`,
-            // as empty brackets cannot show where one inner array ends.
-            let useIndices = indexed || array.values.contains { if case .array = $0 { true } else { false } }
-            return array.values.enumerated().map { index, value in
-                value.encode(useIndices ? "\(prefix)[\(index)]" : "\(prefix)[]", indexed: useIndices)
-            }.filter { !$0.isEmpty }.joined(separator: "&")
+            // Arrays of arrays and arrays of maps are encoded with indices, eg
+            // `a[0][0]=1&a[0][1]=2`, as empty brackets cannot show where one
+            // inner container ends.
+            let useIndices =
+                indexed
+                || array.values.contains {
+                    if case .leaf = $0 { false } else { true }
+                }
+            if useIndices {
+                // An empty inner container encodes to an empty string, so skip
+                // those entries rather than join in stray separators.
+                return array.values.enumerated().compactMap { index, value in
+                    let encoded = value.encode("\(prefix)[\(index)]", indexed: true)
+                    return encoded.isEmpty ? nil : encoded
+                }.joined(separator: "&")
+            } else {
+                // Every entry is a leaf carrying a value, so none encode to empty.
+                return array.values.map {
+                    $0.encode("\(prefix)[]")
+                }.joined(separator: "&")
+            }
         case .map(let map):
             if prefix.count == 0 {
-                return map.values.map {
-                    $0.value.encode("\($0.key)")
-                }.filter { !$0.isEmpty }.joined(separator: "&")
+                return map.values.compactMap {
+                    let encoded = $0.value.encode("\($0.key)")
+                    return encoded.isEmpty ? nil : encoded
+                }.joined(separator: "&")
             } else {
-                return map.values.map {
-                    $0.value.encode("\(prefix)[\($0.key)]")
-                }.filter { !$0.isEmpty }.joined(separator: "&")
+                return map.values.compactMap {
+                    let encoded = $0.value.encode("\(prefix)[\($0.key)]")
+                    return encoded.isEmpty ? nil : encoded
+                }.joined(separator: "&")
             }
         case .empty:
             return ""
