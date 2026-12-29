@@ -760,6 +760,28 @@ struct HummingbirdCoreTests {
         }
     }
 
+    /// Test exiting consumeWithInboundCloseHandler if writing to request is stalled due to backpressure
+    @Test func testUnfinishedConsumeWithCloseInboundHandlerBackPressure() async throws {
+        try await testServer(
+            responder: { (request, responseWriter: consuming ResponseWriter, _) in
+                try? await request.body.consumeWithInboundCloseHandler { body in
+                    for try await _ in body {
+                        try await Task.sleep(for: .milliseconds(100))
+                        throw CancellationError()
+                    }
+                } onInboundClosed: {
+                }
+                try await responseWriter.writeResponse(.init(status: .ok))
+            },
+            httpChannelSetup: .http1(),
+            configuration: .init(address: .hostname(port: 0)),
+            eventLoopGroup: Self.eventLoopGroup,
+            logger: Logger(label: #function)
+        ) { client in
+            _ = try await client.execute(.init("/", method: .post, body: ByteBuffer(repeating: 0, count: 150_000)))
+        }
+    }
+
     /// Test running cancel on inbound close without an inbound close
     @Test func testConsumeWithCancelOnCloseInboundWithoutClose() async throws {
         try await testServer(

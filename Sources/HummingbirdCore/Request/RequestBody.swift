@@ -278,7 +278,7 @@ extension RequestBody {
                     }
                     lockedState.state = .produceMore
                 case .terminated:
-                    preconditionFailure("Unexpected state")
+                    break
                 }
             }
         }
