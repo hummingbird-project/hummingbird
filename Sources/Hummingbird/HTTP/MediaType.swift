@@ -202,7 +202,7 @@ public struct MediaType: Sendable, CustomStringConvertible {
         public static var any: Self { .init(value: .any) }
     }
 
-    static let tSpecial = Set<Unicode.Scalar>(["(", ")", "<", ">", "@", ",", ";", ":", "\\", "\"", "/", "[", "]", "?", ".", "="])
+    static let tSpecial = Set<Unicode.Scalar>(["(", ")", "<", ">", "@", ",", ";", ":", "\\", "\"", "/", "[", "]", "?", "="])
 }
 
 extension MediaType: Codable {
@@ -259,7 +259,7 @@ extension MediaType {
     /// MS Embedded OpenType fonts
     public static var applicationEot: Self { .init(type: .application, subType: "vnd.ms-fontobject") }
     /// Electronic publication (EPUB)
-    public static var applicationEpub: Self { .init(type: .application, subType: "application/epub+zip") }
+    public static var applicationEpub: Self { .init(type: .application, subType: "epub+zip") }
     /// GZip Compressed Archive
     public static var applicationGzip: Self { .init(type: .application, subType: "gzip") }
     /// Java Archive (JAR)
@@ -269,7 +269,7 @@ extension MediaType {
     /// JSON-LD format
     public static var applicationJsonLD: Self { .init(type: .application, subType: "ld+json") }
     /// Apple Installer Package
-    public static var applicationMpkg: Self { .init(type: .application, subType: "application/vnd.apple.installer+xml") }
+    public static var applicationMpkg: Self { .init(type: .application, subType: "vnd.apple.installer+xml") }
     /// URL encoded form data
     public static var applicationUrlEncoded: Self { .init(type: .application, subType: "x-www-form-urlencoded") }
     /// OpenDocument presentation document
