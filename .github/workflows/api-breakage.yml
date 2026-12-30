@@ -7,10 +7,6 @@ on:
     paths:
     - '**.swift'
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-apibreakage
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
