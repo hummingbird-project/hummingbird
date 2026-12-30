@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   benchmark:
-    uses: hummingbird-project/hummingbird-project-template/.github/workflows/benchmark.yml@update-benchmark
+    uses: hummingbird-project/hummingbird-project-template/.github/workflows/benchmark.yml@a4908455c5bc952e330ec9b975bffb6df244f8ad # v0.0.3
     secrets:
       app-client-id: ${{ secrets.HB_APP_ID }}
       app-private-key: ${{ secrets.HB_APP_PRIVATE_KEY }}
