@@ -11,10 +11,11 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   benchmark:
-    uses: hummingbird-project/hummingbird-project-template/.github/workflows/benchmark.yml@8363e7298f57b5b92a8bba196b99d4faa7e2c598 # v0.0.2
+    uses: hummingbird-project/hummingbird-project-template/.github/workflows/benchmark.yml@update-benchmark
     secrets:
       app-client-id: ${{ secrets.HB_APP_ID }}
       app-private-key: ${{ secrets.HB_APP_PRIVATE_KEY }}
