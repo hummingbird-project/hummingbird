@@ -191,19 +191,28 @@ enum URLEncodedFormNode: CustomStringConvertible, Equatable {
         case .array(let array):
             // Arrays of arrays and arrays of maps are encoded with indices, eg
             // `a[0][0]=1&a[0][1]=2`, as empty brackets cannot show where one
-            // inner container ends.
-            let useIndices =
-                indexed
-                || array.values.contains {
-                    if case .leaf = $0 { false } else { true }
+            // inner container ends. The loops below avoid `contains` and
+            // `compactMap` closures, which each added an allocation to encode.
+            var useIndices = indexed
+            if !useIndices {
+                for value in array.values {
+                    if case .leaf = value { continue }
+                    useIndices = true
+                    break
                 }
+            }
             if useIndices {
                 // An empty inner container encodes to an empty string, so skip
                 // those entries rather than join in stray separators.
-                return array.values.enumerated().compactMap { index, value in
+                var parts: [String] = []
+                parts.reserveCapacity(array.values.count)
+                for (index, value) in array.values.enumerated() {
                     let encoded = value.encode("\(prefix)[\(index)]", indexed: true)
-                    return encoded.isEmpty ? nil : encoded
-                }.joined(separator: "&")
+                    if !encoded.isEmpty {
+                        parts.append(encoded)
+                    }
+                }
+                return parts.joined(separator: "&")
             } else {
                 // Every entry is a leaf carrying a value, so none encode to empty.
                 return array.values.map {
@@ -211,17 +220,24 @@ enum URLEncodedFormNode: CustomStringConvertible, Equatable {
                 }.joined(separator: "&")
             }
         case .map(let map):
+            var parts: [String] = []
+            parts.reserveCapacity(map.values.count)
             if prefix.count == 0 {
-                return map.values.compactMap {
-                    let encoded = $0.value.encode("\($0.key)")
-                    return encoded.isEmpty ? nil : encoded
-                }.joined(separator: "&")
+                for (key, value) in map.values {
+                    let encoded = value.encode(key)
+                    if !encoded.isEmpty {
+                        parts.append(encoded)
+                    }
+                }
             } else {
-                return map.values.compactMap {
-                    let encoded = $0.value.encode("\(prefix)[\($0.key)]")
-                    return encoded.isEmpty ? nil : encoded
-                }.joined(separator: "&")
+                for (key, value) in map.values {
+                    let encoded = value.encode("\(prefix)[\(key)]")
+                    if !encoded.isEmpty {
+                        parts.append(encoded)
+                    }
+                }
             }
+            return parts.joined(separator: "&")
         case .empty:
             return ""
         }
