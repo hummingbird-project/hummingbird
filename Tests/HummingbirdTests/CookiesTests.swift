@@ -129,7 +129,7 @@ extension HTTPTests {
 
     @Test(arguments: [
         "ValidName",
-        "VALIDNAME,",
+        "VALIDNAME",
         "Valid~name",
         "Validname!",
         "Valid123name",
