@@ -61,8 +61,14 @@ public struct Cookie: Sendable, CustomStringConvertible {
         // RFC 6265 Section 4.1.1: cookie-octet set
         // Allowed: 0x21, 0x23-0x2B, 0x2D-0x3A, 0x3C-0x5B, 0x5D-0x7E
         value.utf8.allSatisfy { byte in
-            (byte == 0x21) || (0x23...0x2B).contains(byte) || (0x2D...0x3A).contains(byte) || (0x3C...0x5B).contains(byte)
-                || (0x5D...0x7E).contains(byte)
+            switch byte {
+            case 0x21: true
+            case (0x23...0x2B): true
+            case (0x2D...0x3A): true
+            case (0x3C...0x5B): true
+            case (0x5D...0x7E): true
+            default: false
+            }
         }
     }
 
@@ -70,30 +76,31 @@ public struct Cookie: Sendable, CustomStringConvertible {
         // RFC 2616 Section 2.2: token = 1*<any CHAR except CTLs or separators>
         // CTLs: 0-31, 127
         // Separators: ()<>@,;:\"/[]?={} \t
-        let separators: Set<UInt8> = [
-            UInt8(ascii: "("),
-            UInt8(ascii: ")"),
-            UInt8(ascii: "<"),
-            UInt8(ascii: ">"),
-            UInt8(ascii: "@"),
-            UInt8(ascii: ","),
-            UInt8(ascii: ";"),
-            UInt8(ascii: ":"),
-            UInt8(ascii: "\\"),
-            UInt8(ascii: "\""),
-            UInt8(ascii: "/"),
-            UInt8(ascii: "["),
-            UInt8(ascii: "]"),
-            UInt8(ascii: "?"),
-            UInt8(ascii: "="),
-            UInt8(ascii: "{"),
-            UInt8(ascii: "}"),
-        ]
-        // Space is no in the separators, but is added to the CTLs because it's right behind the last CTL
-        // `0x1F` is the last CTL, and space is `0x20`
-        return !name.isEmpty
+        !name.isEmpty
             && name.utf8.allSatisfy { byte in
-                (byte >= 0x21 && byte != 127 && !separators.contains(byte))
+                switch byte {
+                case UInt8(ascii: "("),
+                    UInt8(ascii: ")"),
+                    UInt8(ascii: "<"),
+                    UInt8(ascii: ">"),
+                    UInt8(ascii: "@"),
+                    UInt8(ascii: ","),
+                    UInt8(ascii: ";"),
+                    UInt8(ascii: ":"),
+                    UInt8(ascii: "\\"),
+                    UInt8(ascii: "\""),
+                    UInt8(ascii: "/"),
+                    UInt8(ascii: "["),
+                    UInt8(ascii: "]"),
+                    UInt8(ascii: "?"),
+                    UInt8(ascii: "="),
+                    UInt8(ascii: "{"),
+                    UInt8(ascii: "}"):
+                    false
+
+                case (0x21..<0x7f): true
+                default: false
+                }
             }
     }
 
