@@ -127,9 +127,16 @@ extension HTTPTests {
         }
     }
 
-    @Test func testValidatedCookieSuccess() throws {
-        let cookie = try Cookie.validated(name: "session", value: "abcdef1234")
-        #expect(cookie.name == "session")
+    @Test(arguments: [
+        "ValidName",
+        "VALIDNAME",
+        "Valid~name",
+        "Validname!",
+        "Valid123name",
+    ])
+    func testValidatedCookieSuccess(name: String) throws {
+        let cookie = try Cookie.validated(name: name, value: "abcdef1234")
+        #expect(cookie.name == name)
         #expect(cookie.value == "abcdef1234")
         #expect(cookie.httpOnly == true)
         #expect(cookie.secure == false)
@@ -142,12 +149,19 @@ extension HTTPTests {
         #expect(cookie.sameSite == .strict)
     }
 
-    @Test func testValidatedCookieInvalidName() {
+    @Test(arguments: [
+        "invalid;name",
+        "invalid@name",
+        "invalid?name",
+        "invalid/name",
+        "invalid\u{7ff}name",
+    ])
+    func testValidatedCookieInvalidName(name: String) {
         #expect(throws: Cookie.ValidationError.self) {
-            try Cookie.validated(name: "invalid;name", value: "value")
+            try Cookie.validated(name: name, value: "value")
         }
         #expect(throws: Cookie.ValidationError.self) {
-            try Cookie.validated(name: "invalid;name", value: "value", sameSite: .strict)
+            try Cookie.validated(name: name, value: "value", sameSite: .strict)
         }
     }
 
