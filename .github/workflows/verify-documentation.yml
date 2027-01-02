@@ -15,5 +15,5 @@ permissions:
 
 jobs:
   verify-documentation:
-    uses: hummingbird-project/hummingbird-project-template/.github/workflows/verify-documentation.yml@4f3de818e52fd7a2f447b55b62ea0bf5dbec3df9 # v0.0.1
+    uses: hummingbird-project/hummingbird-project-template/.github/workflows/verify-documentation.yml@a4908455c5bc952e330ec9b975bffb6df244f8ad # v0.0.3
 
