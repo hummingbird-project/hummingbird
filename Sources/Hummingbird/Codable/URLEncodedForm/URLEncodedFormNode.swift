@@ -35,7 +35,7 @@ public struct URLEncodedFormError: Error, CustomStringConvertible, Equatable {
         public static var failedToPercentDecode: Self { .init(value: .failedToPercentDecode) }
         /// corrupt dictionary key in form data
         public static var corruptKeyValue: Self { .init(value: .corruptKeyValue) }
-        /// Form structure not supported eg arrays of arrays
+        /// Form structure not supported eg maps inside arrays
         public static var notSupported: Self { .init(value: .notSupported) }
         /// Array includes an invalid array index
         public static var invalidArrayIndex: Self { .init(value: .invalidArrayIndex) }
@@ -153,14 +153,26 @@ enum URLEncodedFormNode: CustomStringConvertible, Equatable {
                 if keyIndex == keys.count - 1 {
                     array.values.append(.leaf(value))
                 } else {
-                    // currently don't support arrays and maps inside arrays
+                    // Empty brackets cannot show where one inner container ends
+                    // and the next begins, eg `a[][]=1&a[][]=2` or `a[][key]=1`.
+                    // Use indices, eg `a[0][]=1` or `a[0][key]=1`.
                     throw URLEncodedFormError(code: .notSupported, value: currentKey)
                 }
             case (.array(let array), .arrayWithIndices(let index)):
-                guard keyIndex == keys.count - 1, array.values.count == index else {
+                if keyIndex == keys.count - 1 {
+                    guard array.values.count == index else {
+                        throw URLEncodedFormError(code: .invalidArrayIndex, value: "\(currentKey)[\(index)]")
+                    }
+                    array.values.append(.leaf(value))
+                } else if index >= 0, index < array.values.count {
+                    currentNode = array.values[index]
+                } else if index == array.values.count {
+                    let node = createNode(from: keys[keyIndex + 1])
+                    array.values.append(node)
+                    currentNode = node
+                } else {
                     throw URLEncodedFormError(code: .invalidArrayIndex, value: "\(currentKey)[\(index)]")
                 }
-                array.values.append(.leaf(value))
             case (_, .arrayWithIndices), (_, .array):
                 throw URLEncodedFormError(code: .addingToInvalidType, value: currentKey)
             case (_, .map):
@@ -172,24 +184,60 @@ enum URLEncodedFormNode: CustomStringConvertible, Equatable {
     /// Create URL encoded string from node
     /// - Parameter prefix: Prefix for string
     /// - Returns: URL encoded string
-    private func encode(_ prefix: String) -> String {
+    private func encode(_ prefix: String, indexed: Bool = false) -> String {
         switch self {
         case .leaf(let string):
             return string.map { "\(prefix)=\($0.percentEncoded)" } ?? ""
         case .array(let array):
-            return array.values.map {
-                $0.encode("\(prefix)[]")
-            }.joined(separator: "&")
-        case .map(let map):
-            if prefix.count == 0 {
-                return map.values.map {
-                    $0.value.encode("\($0.key)")
-                }.joined(separator: "&")
+            // Arrays of arrays and arrays of maps are encoded with indices, eg
+            // `a[0][0]=1&a[0][1]=2`, as empty brackets cannot show where one
+            // inner container ends. The loops below avoid `contains` and
+            // `compactMap` closures, which each added an allocation to encode.
+            var useIndices = indexed
+            if !useIndices {
+                for value in array.values {
+                    if case .leaf = value { continue }
+                    useIndices = true
+                    break
+                }
+            }
+            if useIndices {
+                // An empty inner container encodes to an empty string, so skip
+                // those entries rather than join in stray separators.
+                var parts: [String] = []
+                parts.reserveCapacity(array.values.count)
+                for (index, value) in array.values.enumerated() {
+                    let encoded = value.encode("\(prefix)[\(index)]", indexed: true)
+                    if !encoded.isEmpty {
+                        parts.append(encoded)
+                    }
+                }
+                return parts.joined(separator: "&")
             } else {
-                return map.values.map {
-                    $0.value.encode("\(prefix)[\($0.key)]")
+                // Every entry is a leaf carrying a value, so none encode to empty.
+                return array.values.map {
+                    $0.encode("\(prefix)[]")
                 }.joined(separator: "&")
             }
+        case .map(let map):
+            var parts: [String] = []
+            parts.reserveCapacity(map.values.count)
+            if prefix.count == 0 {
+                for (key, value) in map.values {
+                    let encoded = value.encode(key)
+                    if !encoded.isEmpty {
+                        parts.append(encoded)
+                    }
+                }
+            } else {
+                for (key, value) in map.values {
+                    let encoded = value.encode("\(prefix)[\(key)]")
+                    if !encoded.isEmpty {
+                        parts.append(encoded)
+                    }
+                }
+            }
+            return parts.joined(separator: "&")
         case .empty:
             return ""
         }
