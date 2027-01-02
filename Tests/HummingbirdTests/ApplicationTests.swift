@@ -158,11 +158,13 @@ struct ApplicationTests {
         }
         let app = Application(responder: router.buildResponder())
         try await app.test(.router) { client in
-
-            try await client.execute(uri: "/query?test=test%20data%C3%A9", method: .post) {
-                response in
+            try await client.execute(uri: "/query?test=test%20data%C3%A9", method: .post) { response in
                 #expect(response.status == .ok)
                 #expect(String(buffer: response.body) == "test dataé")
+            }
+            try await client.execute(uri: "/query?%74est=1245", method: .post) { response in
+                #expect(response.status == .ok)
+                #expect(String(buffer: response.body) == "1245")
             }
         }
     }
